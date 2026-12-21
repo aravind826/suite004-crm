@@ -1,0 +1,7 @@
+# Supabase CLI settings for the suite004-crm project (Mumbai, ap-south-1).
+project_id = "kkknczklgkddljbolqcr"
+
+[functions.tally-intake]
+# Tally can't send a Supabase sign-in token; the function checks Tally's signature instead.
+# Keep this false, or every brief is rejected before the code runs.
+verify_jwt = false

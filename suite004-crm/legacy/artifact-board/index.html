@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suite004 project board</title>
+<meta name="claude:search" content="A shared project tracker for a premium video editing team. It has a day board with overdue, due today, due tomorrow and waiting-on-client columns, a status board, a sortable list and a per-client view. People add and edit projects with deadlines, owners and next actions, and can copy an end-of-day handover. It's a lightweight CRM or kanban-style production board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b;--amb:light-dark(#b07200,#f0b429);--grn:light-dark(#127a3e,#3ccf7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-top:8px solid var(--ink);padding:22px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:6px 0 0;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:22px 0 0;border-top:2px solid var(--ink)}
+.kpi{padding:12px 14px 14px 0;border-right:1px solid var(--line);background:none;border-top:0;border-bottom:0;border-left:0;text-align:left}
+.kpi:last-child{border-right:0}
+.kpi b{display:block;font-size:clamp(36px,6vw,60px);font-stretch:112%;font-weight:800;line-height:1}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.hot b{color:var(--red)}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}}
+nav{display:flex;gap:4px;margin-top:18px;border-bottom:2px solid var(--ink);overflow-x:auto}
+nav a{flex:none;padding:12px 14px;color:var(--mut);text-decoration:none;font-weight:700;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav a[aria-current]{color:var(--ink);border-color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+.tools input,.tools select{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);background:var(--soft)}
+.tools input{flex:1 1 220px}
+#msg{color:var(--mut);padding:30px 0}
+</style>
+<header class="wrap">
+  <div class="top">
+    <div><h1>Suite004 project board</h1><p id="today">Premium clients · IST</p><p id="sync" style="font-size:14px"></p></div>
+    <div class="acts">
+      <button class="btn" id="hoBtn" type="button">Copy handover</button>
+      <button class="btn pri" id="addBtn" type="button">+ New project</button>
+    </div>
+  </div>
+  <div class="kpis">
+    <button class="kpi" data-go="list" data-f="active" type="button"><b id="kA">–</b><span>Active projects</span></button>
+    <button class="kpi hot" data-go="list" data-f="overdue" type="button"><b id="kO">–</b><span>Overdue</span></button>
+    <button class="kpi" data-go="day" type="button"><b id="kT">–</b><span>Due today</span></button>
+    <button class="kpi" data-go="list" data-f="client" type="button"><b id="kW">–</b><span>Waiting on client</span></button>
+  </div>
+  <nav id="nav">
+    <a href="#day">My day</a><a href="#board">Status board</a><a href="#list">All projects</a><a href="#clients">Clients</a>
+  </nav>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search client, project, editor, notes" aria-label="Search">
+    <select id="fClient" aria-label="Client"><option value="">All clients</option></select>
+    <select id="fPm" aria-label="PM"><option value="">All PMs</option></select>
+  </div>
+</header>
+
+<style>
+main{padding-bottom:60px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:1000px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col h2{font-size:20px;display:flex;justify-content:space-between;border-top:4px solid var(--ink);padding:10px 0}
+.col.r h2{border-color:var(--red);color:var(--red)}
+.col.a h2{border-color:var(--amb)}
+.col h2 small{font-weight:600;font-size:16px;color:var(--mut)}
+.empty{color:var(--mut);font-size:14px;padding:8px 0}
+.card{border:1px solid var(--line);background:var(--bg);padding:12px;margin-bottom:10px;cursor:pointer;text-align:left;width:100%;display:block}
+.card:hover{border-color:var(--ink)}
+.card .c{font-size:13px;font-weight:700;color:var(--mut)}
+.card h3{font-size:17px;font-stretch:100%;font-weight:700;margin:2px 0 6px;line-height:1.25}
+.card .n{font-size:14px;margin:0 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tag{padding:2px 8px;background:var(--soft);border-radius:2px}
+.tag.r{background:var(--red);color:#fff}
+.tag.a{background:color-mix(in srgb,var(--amb) 22%,transparent)}
+.tag.g{background:color-mix(in srgb,var(--grn) 20%,transparent)}
+.pr{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.pr.high{background:var(--red)}.pr.med{background:var(--amb)}.pr.low{background:var(--line)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:16px;overflow-x:auto;padding-bottom:10px}
+</style>
+<main class="wrap" id="main"><p id="msg">Loading projects…</p></main>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;border-bottom:2px solid var(--ink);padding:8px 8px 8px 0;cursor:pointer;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:10px 8px 10px 0;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--soft)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.cl section{border-top:4px solid var(--ink);padding-top:10px}
+.cl h2{font-size:24px}
+.cl ul{list-style:none;padding:0;margin:10px 0 0}
+.cl li{padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.cl li span:last-child{flex:none;font-size:13px;color:var(--mut)}
+.ct{font-size:14px;color:var(--mut);margin-top:4px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+
+<style>
+dialog{border:0;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dh{display:flex;justify-content:space-between;align-items:center;border-top:8px solid var(--red);padding:16px 20px 0}
+.dh h2{font-size:26px}
+.x{width:44px;height:44px;border:0;background:none;font-size:26px}
+form,.db{padding:12px 20px 20px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.g{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut)}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:400}
+textarea{resize:vertical}
+.full{grid-column:1/-1}
+.fa{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+.fa div{display:flex;gap:8px;flex-wrap:wrap}
+.btn.del{border-color:var(--red);color:var(--red)}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+#hoText{width:100%;min-height:340px;font:14px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);background:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 24px)}
+#toast button{background:none;border:0;color:var(--red);font-weight:800;min-height:36px}
+</style>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <div class="dh"><h2 id="dlgT">New project</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form id="frm">
+    <div class="g">
+      <label>Client<input id="f_client" list="clientList" required autocomplete="off"></label>
+      <label>Project<input id="f_title" required autocomplete="off"></label>
+      <label>Status<select id="f_status"></select></label>
+      <label>Priority<select id="f_prio"><option value="high">High 🔴</option><option value="med">Medium 🟡</option><option value="low">Low</option></select></label>
+      <label>Client deadline (IST)<input id="f_due" type="datetime-local"><span class="hint" id="intHint">Internal deadline: one day earlier</span></label>
+      <label>Sent to client on<input id="f_sent" type="date"><span class="hint">Starts the "waiting on client" clock</span></label>
+      <label>Editor / owner<input id="f_editor" list="editorList" autocomplete="off"></label>
+      <label>PM<input id="f_pm" list="pmList" autocomplete="off"></label>
+      <label class="full">Next action<input id="f_next" autocomplete="off" placeholder="What has to happen next, and who does it"></label>
+      <label class="full">Link (Frame.io, Figma, Drive)<input id="f_link" type="url" autocomplete="off" placeholder="https://"></label>
+      <label class="full">Notes<textarea id="f_notes" rows="3"></textarea></label>
+    </div>
+    <div class="fa">
+      <button class="btn del" type="button" id="delBtn">Delete</button>
+      <div><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
+    </div>
+  </form>
+</dialog>
+<datalist id="clientList"></datalist><datalist id="editorList"></datalist><datalist id="pmList"></datalist>
+
+<dialog id="hoDlg" aria-labelledby="hoT">
+  <div class="dh"><h2 id="hoT">Tonight's handover</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <p class="hint">Built from active projects, in your handover format. Edit before copying if you need to.</p>
+    <textarea id="hoText" aria-label="Handover text"></textarea>
+    <div class="fa"><span></span><div><button class="btn" type="button" id="hoWa">WhatsApp version</button><button class="btn pri" type="button" id="hoCopy">Copy</button></div></div>
+  </div>
+</dialog>
+<div id="toast" role="status"><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
+
+<script>
+{
+const STATUSES=["Brief","In edit","Internal review","With client","Revisions","On hold","Delivered"];
+const OURS=new Set(["Brief","In edit","Internal review","Revisions"]);
+const ROSTER=["Arcform","Vega 24","Edmentum","Distrokid","Upstox","Rilla","Flash Frames","Zimo","Adside","Tiff","Nike Golf (NOVA)","Krane"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let db=null,projects=[],view="day",listF="active",sortK="due",sortD=1,editId=null,lastDel=null,hoMode="email";
+
+// IST helpers
+const istDate=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+const dueMs=s=>s?Date.parse(s.length===10?s+"T23:59:00+05:30":s+":00+05:30"):NaN;
+const todayStr=()=>istDate(new Date());
+const addDays=(ds,n)=>{const d=new Date(ds+"T12:00:00+05:30");d.setUTCDate(d.getUTCDate()+n);return istDate(d)};
+const fmtDue=s=>{if(!s)return"";const ms=dueMs(s),ds=istDate(new Date(ms)),t=todayStr();
+  const day=ds===t?"Today":ds===addDays(t,1)?"Tomorrow":ds===addDays(t,-1)?"Yesterday":new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short"}).format(ms);
+  const tm=s.length>10?" "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",hour12:true}).format(ms).replace(" ",""):"";return day+tm};
+const daysSince=ds=>ds?Math.floor((Date.parse(todayStr())-Date.parse(ds))/864e5):null;
+
+const isActive=p=>p.status!=="Delivered";
+const isOverdue=p=>OURS.has(p.status)&&p.due&&dueMs(p.due)<Date.now();
+const dueDay=p=>p.due?istDate(new Date(dueMs(p.due))):"";
+const isWaiting=p=>p.status==="With client";
+
+$("today").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date())+" · premium clients · times in IST";
+
+function filtered(){
+  const q=$("q").value.trim().toLowerCase(),fc=$("fClient").value,fp=$("fPm").value;
+  return projects.filter(p=>(!fc||p.client===fc)&&(!fp||p.pm===fp)&&(!q||[p.client,p.title,p.editor,p.pm,p.next,p.notes,p.status].join(" ").toLowerCase().includes(q)));
+}
+const byDue=(a,b)=>(dueMs(a.due)||9e15)-(dueMs(b.due)||9e15);
+
+function card(p){
+  const tags=[];
+  if(isOverdue(p))tags.push(`<span class="tag r">Overdue · ${esc(fmtDue(p.due))}</span>`);
+  else if(p.due&&p.status!=="Delivered")tags.push(`<span class="tag ${dueDay(p)===todayStr()?"a":""}">Due ${esc(fmtDue(p.due))}</span>`);
+  if(isWaiting(p)){const d=daysSince(p.sent);tags.push(`<span class="tag ${d>=2?"r":"a"}">${d==null?"Awaiting feedback":d===0?"Sent today":d>=2?`No reply ${d}d · nudge`:`Waiting ${d}d`}</span>`)}
+  else if(p.status==="Delivered")tags.push(`<span class="tag g">Delivered</span>`);
+  else tags.push(`<span class="tag">${esc(p.status)}</span>`);
+  if(p.editor)tags.push(`<span class="tag">${esc(p.editor)}</span>`);
+  return `<button class="card" type="button" data-id="${esc(p.id)}"><div class="c"><span class="pr ${esc(p.prio||"low")}"></span>${esc(p.client)}</div><h3>${esc(p.title)}</h3>${p.next?`<p class="n">→ ${esc(p.next)}</p>`:""}<div class="meta">${tags.join("")}</div></button>`;
+}
+const col=(t,list,cls="",emptyTxt="Nothing here")=>`<div class="col ${cls}"><h2>${esc(t)}<small>${list.length}</small></h2>${list.length?list.map(card).join(""):`<p class="empty">${esc(emptyTxt)}</p>`}</div>`;
+
+function render(){
+  const all=projects,t=todayStr(),tm=addDays(t,1);
+  $("kA").textContent=all.filter(isActive).length;
+  $("kO").textContent=all.filter(isOverdue).length;
+  $("kT").textContent=all.filter(p=>isActive(p)&&!isOverdue(p)&&p.status!=="With client"&&dueDay(p)===t).length;
+  $("kW").textContent=all.filter(isWaiting).length;
+  document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+view));
+  const fs=filtered(),act=fs.filter(isActive),m=$("main");
+  if(view==="day"){
+    const od=act.filter(isOverdue).sort(byDue);
+    const td=act.filter(p=>!isOverdue(p)&&!isWaiting(p)&&dueDay(p)===t).sort(byDue);
+    const tmw=act.filter(p=>!isOverdue(p)&&!isWaiting(p)&&dueDay(p)===tm).sort(byDue);
+    const wt=act.filter(isWaiting).sort((a,b)=>(daysSince(b.sent)??-1)-(daysSince(a.sent)??-1));
+    const rest=act.filter(p=>!od.includes(p)&&!td.includes(p)&&!tmw.includes(p)&&!wt.includes(p)&&p.status!=="On hold").sort(byDue);
+    m.innerHTML=`<div class="cols">${col("Overdue",od,"r","Nothing overdue")}${col("Due today",td,"a","Nothing due today")}${col("Waiting on client",wt,"","No one to chase")}${col("Tomorrow & next up",[...tmw,...rest])}</div>`;
+  }else if(view==="board"){
+    m.innerHTML=`<div class="board">${STATUSES.map(s=>col(s,fs.filter(p=>p.status===s).sort(byDue),s==="Delivered"?"":OURS.has(s)?"":"a")).join("")}</div>`;
+  }else if(view==="list"){
+    const F={active:["Active",isActive],overdue:["Overdue",isOverdue],client:["Waiting on client",isWaiting],hold:["On hold",p=>p.status==="On hold"],done:["Delivered",p=>p.status==="Delivered"],all:["All",()=>true]};
+    const rows=fs.filter(F[listF][1]).sort((a,b)=>{const k=sortK;if(k==="due")return byDue(a,b)*sortD;return String(a[k]||"").localeCompare(String(b[k]||""))*sortD});
+    const cols=[["client","Client"],["title","Project"],["status","Status"],["due","Deadline"],["editor","Editor"],["pm","PM"],["next","Next action"]];
+    m.innerHTML=`<div class="chips">${Object.entries(F).map(([k,[l,f]])=>`<button class="chip" type="button" data-lf="${k}" aria-pressed="${k===listF}">${l} · ${fs.filter(f).length}</button>`).join("")}</div>
+    ${rows.length?`<table class="stack"><thead><tr>${cols.map(([k,l])=>`<th data-sort="${k}">${l}${sortK===k?(sortD>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody>${rows.map(p=>`<tr class="row" data-id="${esc(p.id)}"><td><span class="pr ${esc(p.prio||"low")}"></span>${esc(p.client)}</td><td><b>${esc(p.title)}</b></td><td>${isOverdue(p)?`<span class="tag r">Overdue</span>`:esc(p.status)}</td><td>${esc(fmtDue(p.due))}</td><td>${esc(p.editor)}</td><td>${esc(p.pm)}</td><td>${esc(p.next)}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">No projects match.</p>`}`;
+  }else if(view==="clients"){
+    const names=[...new Set(fs.map(p=>p.client))].sort((a,b)=>a.localeCompare(b));
+    m.innerHTML=names.length?`<div class="cl">${names.map(n=>{const ps=fs.filter(p=>p.client===n),a=ps.filter(isActive),o=ps.filter(isOverdue).length,w=ps.filter(isWaiting).length;
+      return `<section><h2>${esc(n)}</h2><p class="ct">${a.length} active${o?` · <b style="color:var(--red)">${o} overdue</b>`:""}${w?` · ${w} with client`:""}</p><ul>${a.sort(byDue).map(p=>`<li data-id="${esc(p.id)}"><span><span class="pr ${esc(p.prio||"low")}"></span>${esc(p.title)}</span><span>${esc(isOverdue(p)?"Overdue":p.status)}</span></li>`).join("")||`<li><span class="empty">No active projects</span><span></span></li>`}</ul></section>`}).join("")}</div>`:`<p class="empty">No clients yet. Add a project to start.</p>`;
+  }
+  fillLists();
+}
+
+function fillLists(){
+  const uniq=k=>[...new Set(projects.map(p=>p[k]).filter(Boolean))].sort();
+  const cl=[...new Set([...ROSTER,...uniq("client")])].sort();
+  $("clientList").innerHTML=cl.map(c=>`<option value="${esc(c)}">`).join("");
+  $("editorList").innerHTML=uniq("editor").map(c=>`<option value="${esc(c)}">`).join("");
+  $("pmList").innerHTML=[...new Set(["Aravind",...uniq("pm")])].map(c=>`<option value="${esc(c)}">`).join("");
+  const keep=(sel,vals,first)=>{const v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+vals.map(c=>`<option>${esc(c)}</option>`).join("");sel.value=vals.includes(v)?v:""};
+  keep($("fClient"),uniq("client"),"All clients");keep($("fPm"),uniq("pm"),"All PMs");
+}
+
+// routing
+function route(){const h=location.hash.slice(1);view=["day","board","list","clients"].includes(h)?h:"day";render()}
+addEventListener("hashchange",route);
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.f)listF=b.dataset.f;location.hash=b.dataset.go;route()}));
+["q","fClient","fPm"].forEach(id=>$(id).addEventListener("input",render));
+
+$("main").addEventListener("click",e=>{
+  const lf=e.target.closest("[data-lf]");if(lf){listF=lf.dataset.lf;render();return}
+  const th=e.target.closest("[data-sort]");if(th){const k=th.dataset.sort;sortD=sortK===k?-sortD:1;sortK=k;render();return}
+  const it=e.target.closest("[data-id]");if(it)openEdit(it.dataset.id);
+});
+
+// form
+$("f_status").innerHTML=STATUSES.map(s=>`<option>${s}</option>`).join("");
+const FIELDS=["client","title","status","prio","due","sent","editor","pm","next","link","notes"];
+function openEdit(id){
+  editId=id||null;const p=projects.find(x=>x.id===id)||{status:"In edit",prio:"med",pm:"Aravind"};
+  FIELDS.forEach(k=>$("f_"+k).value=p[k]||"");
+  $("dlgT").textContent=id?"Edit project":"New project";$("delBtn").style.visibility=id?"visible":"hidden";
+  intHint();$("dlg").showModal();
+}
+function intHint(){const v=$("f_due").value;if(!v){$("intHint").textContent="Internal deadline: one day earlier";return}
+  const d=new Date(dueMs(v)-864e5);$("intHint").textContent="Internal deadline: "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).format(d)}
+$("f_due").addEventListener("input",intHint);
+$("f_status").addEventListener("change",()=>{if($("f_status").value==="With client"&&!$("f_sent").value)$("f_sent").value=todayStr()});
+$("addBtn").addEventListener("click",()=>openEdit(null));
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+
+$("frm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!db){toast("Not connected, so nothing was saved");return}
+  const old=projects.find(x=>x.id===editId)||{};
+  const p={...old};FIELDS.forEach(k=>p[k]=$("f_"+k).value.trim());
+  p.updated=Date.now();if(!old.created)p.created=p.updated;
+  const id=editId||("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  delete p.id;
+  try{await db.doc("projects/"+id).set(p);$("dlg").close();toast(editId?"Saved":"Project added")}catch(err){toast("Couldn't save: "+(err.message||err))}
+});
+$("delBtn").addEventListener("click",async()=>{
+  if(!db||!editId)return;const p=projects.find(x=>x.id===editId);
+  try{await db.doc("projects/"+editId).delete();lastDel={id:editId,data:{...p}};delete lastDel.data.id;$("dlg").close();toast("Deleted "+p.title,true)}catch(err){toast("Couldn't delete")}
+});
+
+let tt;function toast(t,undo){$("toastT").textContent=t;$("toastU").style.display=undo?"":"none";$("toast").style.display="flex";clearTimeout(tt);tt=setTimeout(()=>$("toast").style.display="none",6000)}
+$("toastU").addEventListener("click",async()=>{if(lastDel&&db){await db.doc("projects/"+lastDel.id).set(lastDel.data);lastDel=null;toast("Restored")}});
+
+// handover
+function handover(mode){
+  const t=todayStr(),[y,mo,d]=t.split("-");const act=projects.filter(p=>isActive(p)&&p.status!=="On hold");
+  const doneToday=projects.filter(p=>p.status==="Delivered"&&p.updated&&istDate(new Date(p.updated))===t);
+  const items=[...act,...doneToday];const clients=[...new Set(items.map(p=>p.client))];
+  const emo=p=>p.status==="Delivered"?"✅":isOverdue(p)?"overdue 🔴🔴🔴":dueDay(p)===t&&!isWaiting(p)?`due ${fmtDue(p.due).replace("Today ","")} IST 🔴`:isWaiting(p)?"shared ✅, awaiting feedback 🟡":p.prio==="high"?"🔴":"🟡";
+  const line=p=>{const bits=[p.title];if(p.editor&&mode==="email")bits.push(p.editor);const st=isWaiting(p)?"":(p.next||p.status);if(st)bits.push(st);return bits.join(" - ")+" "+emo(p)};
+  if(mode==="wa"){return `Premium Clients Handover - ${d}/${mo}\n`+clients.map(c=>`${c} - `+items.filter(p=>p.client===c).map(p=>`${p.title} ${emo(p)}`).join(", ")).join("\n")+"\nFull handover on email"}
+  return `Premium Clients Handover - ${d}/${mo}/${y.slice(2)}\n\nHi Prajjwal,\n\nHere's the handover for the active premium clients tonight.\n\n`+clients.map(c=>`${c}\n`+items.filter(p=>p.client===c).sort(byDue).map(line).join("\n")).join("\n\n")+"\n\nThank you!";
+}
+$("hoBtn").addEventListener("click",()=>{hoMode="email";$("hoText").value=handover("email");$("hoWa").textContent="WhatsApp version";$("hoDlg").showModal()});
+$("hoWa").addEventListener("click",()=>{hoMode=hoMode==="email"?"wa":"email";$("hoText").value=handover(hoMode);$("hoWa").textContent=hoMode==="wa"?"Email version":"WhatsApp version"});
+$("hoCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("hoText").value);toast("Copied")}catch{ $("hoText").select();toast("Press Ctrl+C to copy")}});
+
+addEventListener("claude:export",e=>e.detail.setRows("#main",projects.map(p=>({Client:p.client,Project:p.title,Status:p.status,Overdue:isOverdue(p)?"Yes":"",Deadline:fmtDue(p.due),Editor:p.editor,PM:p.pm,"Next action":p.next,Link:p.link,Notes:p.notes}))));
+
+// data
+route();
+setInterval(render,60000);
+const timer=setTimeout(()=>{if(!projects.length)$("main").innerHTML=`<p id="msg">Still loading. If this stays, sign in to claude.ai and reopen the page.</p>`},10000);
+(async()=>{
+  db=await window.claude?.use?.("db");
+  if(!db){clearTimeout(timer);$("main").innerHTML=`<p id="msg">The project data isn't available in this view. Open the board from claude.ai while signed in.</p>`;return}
+  db.doc("meta/sync").onSnapshot(s=>{const d=s.exists?s.data():null;if(!d||!d.at){$("sync").textContent="";return}const t=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",weekday:"short",hour:"numeric",minute:"2-digit",hour12:true}).format(d.at);$("sync").textContent="Auto-updated "+t+(d.note?" · "+d.note:"")},()=>{});
+  db.collection("projects").onSnapshot(s=>{clearTimeout(timer);projects=s.docs.map(d=>({id:d.id,...d.data()}));render()},err=>{clearTimeout(timer);$("main").innerHTML=`<p id="msg">Couldn't load projects: ${esc(err.message||err)}</p>`});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

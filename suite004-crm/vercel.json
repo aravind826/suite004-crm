@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "functions": {
+    "app/api/schedules/tally-sync/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "tally-sync-morning": {
+      "schedule": "40 9 * * *",
+      "timezone": "Asia/Kolkata",
+      "function": "api/schedules/tally-sync"
+    },
+    "tally-sync-evening": {
+      "schedule": "30 17 * * *",
+      "timezone": "Asia/Kolkata",
+      "function": "api/schedules/tally-sync"
+    }
+  }
+}

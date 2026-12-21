@@ -1,0 +1,22 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# Generated data exports (contain client project data, never commit)
+scripts/migrate-board/*.txt
+scripts/migrate-board/*.sql
+
+# Tooling
+node_modules/
+.next/
+.vercel/
+__pycache__/
+.DS_Store
+
+# Next.js generated
+next-env.d.ts
+*.tsbuildinfo
+.vercel
