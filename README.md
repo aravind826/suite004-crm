@@ -82,6 +82,19 @@ insert into team_allowlist (email, name, role) values ('name@editlobby.team', 'N
 Remove access with `delete from team_allowlist where email = '...';`. Row-level security in the
 database enforces this for every read and write, so the list is the real gate, not just the login page.
 
+## Editors list
+
+The Editor dropdown reads the `editors` table (staff first, then freelancers). In Supabase → SQL editor:
+
+```sql
+insert into editors (name, freelancer) values ('Name', false);    -- add (true = freelancer)
+update editors set active = false where name = 'Name';            -- hide from the dropdown
+update editors set freelancer = true where name = 'Name';         -- mark as freelancer
+```
+
+Hiding an editor keeps their name on past projects. A project whose editor isn't on the list (for example
+an older "Abhilash, Aryan") keeps that value until someone picks a new one.
+
 ## Local development
 
 ```bash
@@ -114,3 +127,13 @@ supabase functions deploy tally-intake   # reads config.toml, so verify_jwt stay
 | Sync says "check TALLY_API_KEY" | The Tally key in Vercel is wrong or was rotated |
 | "No access yet" after signing in | The email isn't in `team_allowlist` |
 | Sign-in link says expired | Link opened in a different browser, or the redirect URL isn't set in Supabase |
+
+## Delivered work, Editors and the Premium clients tracker (22 Dec 2026)
+- **/work**: every delivered project grouped by month. Under each project: editor, Frame.io link(s), and the delivery date (or just the month when the tracker only had a month). Filter by client, editor or text.
+- **/editors**: one lane per editor for the next 7 days (by client deadline), plus what's with the client. Green = free (nothing on our side). Unassigned work and editors not on the roster are listed at the bottom.
+- **My day**: "Recently visited" (per person, table `project_visits`) replaces saved views. "Chase today" lists work with the client for 2+ days, each with a drafted nudge to copy. Project pages show the same nudge. Nothing is ever sent from the app.
+- **Status board**: the Delivered column shows the last 14 days only, with a link to /work.
+- The Premium clients tracker was imported on 22 Dec: 327 new projects (312 delivered), 27 rows matched to live projects, all recorded in `tracker_rows`. PAM AI's tab (links only) was not imported.
+- A cloud scheduled task, "Suite004 sheets sync" (9:20, 11:20, 13:20, 15:20, 17:20 IST, Mon–Sat), brings in new or changed tracker rows and sets editors from the Task Assignment Sheet, in both Supabase and the old board. The WhatsApp board task, ten minutes later, sets editors from the editor groups (old board only).
+- `supabase/pending/delivered_on_auto.sql` is an optional trigger that stamps `delivered_on` whenever any project becomes Delivered. It is not applied yet; the app already stamps it for its own changes.
+- **Clients waiting on us** (top of My day): reply drafts from the hourly WhatsApp check, longest wait first, each editable with Copy reply / Mark replied. Table `reply_drafts`. The check writes them to the old board; the cloud task "Suite004 reply drafts to the new app" (hourly at :14, 10:14–20:14 IST) copies them here and keeps "replied" in step both ways. Nothing is ever sent from the app.
