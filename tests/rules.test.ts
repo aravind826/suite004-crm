@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayBuckets, daysSince, fmtDue, handoverText, internalDue, isOverdue, istDate, istToIso, isoToIstParts } from "@/lib/rules";
+import { addDays, dayBuckets, daysSince, deliveredLabel, deliveredMonth, editorNames, fmtDue, handoverText, hasEditor, internalDue, isOverdue, istDate, istToIso, isoToIstParts, nudgeText, recentlyDelivered } from "@/lib/rules";
 import type { Project } from "@/lib/types";
 
 // Mon 21 Dec 2026, 4:00 PM IST
@@ -23,6 +23,11 @@ const p = (over: Partial<Project>): Project => ({
   link: null,
   notes: null,
   source: "manual",
+  delivered_on: null,
+  delivered_month: null,
+  revision_rounds: null,
+  extra_links: [],
+  tracker_ref: null,
   created_at: "2026-12-20T00:00:00Z",
   updated_at: "2026-12-20T00:00:00Z",
   ...over,
@@ -114,5 +119,47 @@ describe("handover", () => {
     expect(t.split("\n")[0]).toBe("Premium Clients Handover - 21/12");
     expect(t).toContain("Vega 24 - Solvea v4 shared ✅, awaiting feedback 🟡");
     expect(t.endsWith("Full handover on email")).toBe(true);
+  });
+});
+
+describe("delivered work", () => {
+  it("uses the tracker's date, then its month", () => {
+    expect(deliveredLabel(p({ status: "Delivered", source: "tracker", delivered_on: "2026-11-26", delivered_month: "2026-11" }))).toBe("26 Nov 2026");
+    expect(deliveredLabel(p({ status: "Delivered", source: "tracker", delivered_month: "2026-07" }))).toBe("July 2026");
+  });
+  it("never treats a tracker import's updated_at as its delivery date", () => {
+    const imp = p({ status: "Delivered", source: "tracker", updated_at: "2026-12-21T06:00:00Z" });
+    expect(deliveredMonth(imp)).toBeNull();
+    expect(deliveredLabel(imp)).toBe("Date not recorded");
+    expect(recentlyDelivered(imp, 14, NOW)).toBe(false);
+    expect(handoverText([imp], "wa", NOW)).not.toContain(imp.title + " ✅");
+  });
+  it("falls back to updated_at for projects delivered on the dashboard", () => {
+    const d = p({ status: "Delivered", source: "board", updated_at: "2026-12-21T06:00:00Z" });
+    expect(deliveredMonth(d)).toBe("2026-12");
+    expect(recentlyDelivered(d, 14, NOW)).toBe(true);
+  });
+});
+
+describe("editor names", () => {
+  it("splits multi-editor strings and drops role notes", () => {
+    expect(editorNames("Neel (base cut), Sagar (motion), Aryan (revisions)")).toEqual(["Neel", "Sagar", "Aryan"]);
+    expect(editorNames("Sharan + Taha")).toEqual(["Sharan", "Taha"]);
+    expect(editorNames("Satyam/Medhanshi, Sagar")).toEqual(["Satyam", "Medhanshi", "Sagar"]);
+    expect(editorNames(null)).toEqual([]);
+  });
+  it("matches Div as Divyansh but not Neel as Neelam", () => {
+    expect(hasEditor({ editor: "Aryan, Shubh, Div" }, "Divyansh")).toBe(true);
+    expect(hasEditor({ editor: "Neelam" }, "Neel")).toBe(false);
+  });
+});
+
+describe("nudges", () => {
+  it("drafts a softer note early and a firmer one after 4 days, without editor names", () => {
+    const early = nudgeText({ title: "Clip 1", sent_on: "2026-12-20" }, NOW);
+    expect(early).toContain("yesterday");
+    const late = nudgeText({ title: "Clip 1", sent_on: "2026-12-10" }, NOW);
+    expect(late).toContain("Following up");
+    expect(late).toContain("10 Dec 2026");
   });
 });
