@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { ProjectForm } from "@/components/project-form";
 import { ProjectTags } from "@/components/project-card";
 import { StatusButtons } from "@/components/status-buttons";
-import { getBriefForProject, getClients, getEvents, getProject, getProjects } from "@/lib/data";
-import { fmtDateTime, fmtDue } from "@/lib/rules";
+import { NudgeBox } from "@/components/nudge-box";
+import { RecordVisit } from "@/components/record-visit";
+import { getBriefForProject, getClients, getEditors, getEvents, getProject, getProjects } from "@/lib/data";
+import { deliveredLabel, fmtDateTime, fmtDue, nudgeText } from "@/lib/rules";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const p = await getProject((await params).id);
@@ -33,16 +35,17 @@ const safeHref = (u: string | null) => (u && /^https:\/\//i.test(u) ? u : null);
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [project, brief, events, clients, all] = await Promise.all([
+  const [project, brief, events, clients, all, editors] = await Promise.all([
     getProject(id),
     getBriefForProject(id),
     getEvents(id),
     getClients(),
     getProjects(),
+    getEditors(),
   ]);
   if (!project) notFound();
   const now = Date.now();
-  const uniq = (k: "editor" | "pm") => [...new Set(all.map((p) => p[k]).filter(Boolean) as string[])].sort();
+  const uniq = (k: "pm") => [...new Set(all.map((p) => p[k]).filter(Boolean) as string[])].sort();
   const link = safeHref(project.link);
 
   return (
@@ -69,12 +72,50 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             {!project.due_time_confirmed && " (time not confirmed)"}
           </p>
         )}
-        {link && (
-          <a href={link} target="_blank" rel="noopener noreferrer" className="btn-sm mt-3">
-            Open link ↗
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a href={`/projects/${project.id}/brief.pdf`} className="btn-sm" download>
+            ⤓ Brief PDF
           </a>
+          <Link href={`/projects/${project.id}/brief`} className="btn-sm">
+            {project.brief_doc ? "Edit brief" : "Write brief"}
+          </Link>
+        </div>
+        {(link || project.extra_links?.some(safeHref)) && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {link && (
+              <a href={link} target="_blank" rel="noopener noreferrer" className="btn-sm">
+                Open link ↗
+              </a>
+            )}
+            {(project.extra_links ?? []).map(safeHref).map(
+              (u, i) =>
+                u && (
+                  <a key={u + i} href={u} target="_blank" rel="noopener noreferrer" className="btn-sm">
+                    Link {i + 2} ↗
+                  </a>
+                ),
+            )}
+          </div>
         )}
+        {(project.status === "Delivered" || project.revision_rounds != null || project.tracker_ref) && (
+          <p className="mt-2 text-sm text-mut">
+            {[
+              project.status === "Delivered" && `Delivered ${deliveredLabel(project)}`,
+              project.revision_rounds != null && `Revision rounds: ${project.revision_rounds}`,
+              project.tracker_ref && `Premium clients tracker: ${project.tracker_ref}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
+        <RecordVisit id={project.id} />
       </div>
+
+      {project.status === "With client" && (
+        <section aria-label="Nudge the client" className="max-w-2xl border-l-4 border-amber/70 pl-3">
+          <NudgeBox initial={nudgeText(project, now)} />
+        </section>
+      )}
 
       <section aria-labelledby="st">
         <h2 id="st" className="mb-2 text-lg">
@@ -85,16 +126,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="edit">
-          <h2 id="edit" className="mb-3 border-t-4 border-ink pt-2.5 text-xl">
+          <h2 id="edit" className="mb-3 border-t border-line pt-2.5 text-xl">
             Details
           </h2>
-          <ProjectForm project={project} clients={clients.map((c) => c.name)} editors={uniq("editor")} pms={uniq("pm")} />
+          <ProjectForm project={project} clients={clients.map((c) => c.name)} editors={editors} pms={uniq("pm")} />
         </section>
 
         <div className="space-y-8">
           {brief && (
             <section aria-labelledby="brief">
-              <h2 id="brief" className="mb-3 border-t-4 border-ink pt-2.5 text-xl">
+              <h2 id="brief" className="mb-3 border-t border-line pt-2.5 text-xl">
                 Brief from Tally
               </h2>
               <dl className="divide-y divide-line text-[15px]">
@@ -131,7 +172,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           )}
 
           <section aria-labelledby="hist">
-            <h2 id="hist" className="mb-3 border-t-4 border-ink pt-2.5 text-xl">
+            <h2 id="hist" className="mb-3 border-t border-line pt-2.5 text-xl">
               History
             </h2>
             {events.length === 0 ? (
