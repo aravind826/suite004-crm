@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // The brief PDF is rendered on the server with react-pdf, which reads its fonts from disk.
   serverExternalPackages: ["@react-pdf/renderer", "pdf-lib", "@pdf-lib/fontkit"],
   outputFileTracingIncludes: {
-    "/projects/[id]/brief.pdf": ["./assets/fonts/**"],
+    "/projects/[id]/pdf": ["./assets/fonts/**"],
   },
 };
 
