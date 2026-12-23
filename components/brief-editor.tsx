@@ -32,7 +32,7 @@ export function BriefEditor({
       if (res.error) return setMsg(`Couldn't save: ${res.error}`);
       setMsg("Saved");
       if (thenDownload)
-        window.location.href = `/projects/${projectId}/brief.pdf`;
+        window.location.href = `/projects/${projectId}/pdf`;
     });
 
   return (

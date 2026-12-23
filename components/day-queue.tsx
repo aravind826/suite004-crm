@@ -138,7 +138,7 @@ function Detail({ item: { p, kind }, now }: { item: Item; now: number }) {
               ⇪ Frame.io
             </a>
           )}
-          <a href={`/projects/${p.id}/brief.pdf`} className="btn-sm">
+          <a href={`/projects/${p.id}/pdf`} className="btn-sm">
             ⤓ Brief PDF
           </a>
           <Link href={`/projects/${p.id}#edit`} className="btn-sm">
