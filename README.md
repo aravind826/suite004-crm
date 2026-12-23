@@ -144,3 +144,10 @@ supabase functions deploy tally-intake   # reads config.toml, so verify_jwt stay
 - Until a PM writes the brief, the PDF is built from the client's Tally answers (raw files, brand guidelines, references, notes, target date) and the project (deadline, latest Frame.io link, next step).
 - The brief is stored in `projects.brief_doc` (jsonb). Text fields take `**bold**` and `[text](https://link)`.
 - Rendered on the server with `@react-pdf/renderer` (fonts in `assets/fonts`: Inter and Oswald, both SIL OFL); page numbers are stamped with `pdf-lib`.
+
+## Suite004 look (option D, 23 Dec 2026)
+
+- Dark Suite004 theme across every page: oxblood/maroon background, cream text, purple for actions, olive and pale green accents, Fraunces headings and Inter for the rest. Colours live in `app/globals.css`.
+- Header has the Suite004 arch mark (`components/logo-mark.tsx`) and pill-style navigation.
+- My day: greeting with today's counts, KPI cards, "Clients waiting on us" reply drafts, then **Up next**, a numbered queue (overdue, due today, with client, next) with the selected project in a panel on the right (Frame.io, ⤓ Brief PDF, Edit, drafted nudge). On phones each queue card opens the project page.
+- The Brief PDF button is in that panel and at the top of every project page.
