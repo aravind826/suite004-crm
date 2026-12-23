@@ -24,7 +24,7 @@ export default async function Clients() {
       <h1 className="text-[32px] md:text-[44px]">Clients</h1>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {withWork.map(({ n, active, overdue, waiting }) => (
-          <section key={n} className="border-t-4 border-ink pt-2.5">
+          <section key={n} className="border-t border-line pt-2.5">
             <h2 className="text-2xl">
               <Link href={`/projects?view=all&client=${encodeURIComponent(n)}`} className="hover:underline">
                 {n}
