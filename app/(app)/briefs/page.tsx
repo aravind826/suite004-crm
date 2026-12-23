@@ -27,7 +27,7 @@ export default async function Briefs() {
 
       {needsClient.length > 0 && (
         <section id="needs-client" aria-labelledby="nc" className="scroll-mt-20">
-          <h2 id="nc" className="mb-3 border-t-4 border-accent pt-2.5 text-xl text-accent">
+          <h2 id="nc" className="mb-3 border-t-2 border-maroon pt-2.5 text-xl text-accent">
             Needs a client · {needsClient.length}
           </h2>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -48,7 +48,7 @@ export default async function Briefs() {
       )}
 
       <section aria-labelledby="nb">
-        <div className="mb-3 flex items-center justify-between border-t-4 border-ink pt-2.5">
+        <div className="mb-3 flex items-center justify-between border-t border-line pt-2.5">
           <h2 id="nb" className="text-xl">
             New · {unseen.length}
           </h2>
@@ -62,14 +62,14 @@ export default async function Briefs() {
       </section>
 
       <section aria-labelledby="ab">
-        <h2 id="ab" className="mb-3 border-t-4 border-ink pt-2.5 text-xl">
+        <h2 id="ab" className="mb-3 border-t border-line pt-2.5 text-xl">
           All briefs
         </h2>
         {briefs.length === 0 ? <p className="text-sm text-mut">No briefs yet.</p> : <BriefList items={briefs} now={now} />}
       </section>
 
       <section aria-labelledby="sr">
-        <h2 id="sr" className="mb-3 border-t-4 border-ink pt-2.5 text-xl">
+        <h2 id="sr" className="mb-3 border-t border-line pt-2.5 text-xl">
           Recent Tally checks
         </h2>
         {runs.length === 0 ? (
