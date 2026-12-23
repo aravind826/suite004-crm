@@ -5,6 +5,7 @@ import { supabaseServer } from "./supabase/server";
 import { istDate, istToIso } from "./rules";
 import { runTallySync } from "./sync";
 import { STATUSES, type Status } from "./types";
+import { normalizeBriefDoc } from "./brief-doc";
 
 export interface ActionState {
   ok?: boolean;
@@ -21,6 +22,54 @@ async function teamDb() {
   const { data: isTeam } = await db.rpc("is_team");
   if (isTeam !== true) throw new Error("You don't have access to change projects.");
   return db;
+}
+
+/** Stamp today's IST date on a project that has just been delivered and has no delivery date yet. */
+async function stampDelivered(db: Awaited<ReturnType<typeof supabaseServer>>, id: string) {
+  await db
+    .from("projects")
+    .update({ delivered_on: istDate(Date.now()) })
+    .eq("id", id)
+    .eq("status", "Delivered")
+    .is("delivered_on", null)
+    .is("delivered_month", null);
+}
+
+/** Save the PM-written edit brief that the "Brief PDF" download renders. */
+export async function saveBriefDoc(projectId: string, raw: unknown): Promise<{ ok?: true; error?: string }> {
+  const db = await supabaseServer();
+  const doc = normalizeBriefDoc(raw);
+  const { error } = await db.from("projects").update({ brief_doc: doc, updated_at: new Date().toISOString() }).eq("id", projectId);
+  if (error) return { error: error.message };
+  revalidatePath(`/projects/${projectId}`);
+  return { ok: true };
+}
+
+/** A PM has replied to the client themselves: take the draft off My day. */
+export async function markReplied(id: string): Promise<{ ok?: true; error?: string }> {
+  const db = await supabaseServer();
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+  const { error } = await db
+    .from("reply_drafts")
+    .update({ status: "done", done_at: new Date().toISOString(), done_by: user?.email ?? null })
+    .eq("id", id);
+  if (error) return { error: error.message };
+  revalidatePath("/");
+  return { ok: true };
+}
+
+/** Remember that the signed-in PM opened a project, for "Recently visited". */
+export async function recordVisit(projectId: string): Promise<void> {
+  const db = await supabaseServer();
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+  if (!user?.email) return;
+  await db
+    .from("project_visits")
+    .upsert({ email: user.email, project_id: projectId, visited_at: new Date().toISOString() }, { onConflict: "email,project_id" });
 }
 
 /** Create or update a project from the project form. */
@@ -61,9 +110,11 @@ export async function saveProject(_prev: ActionState, f: FormData): Promise<Acti
     if (id) {
       const { error } = await db.from("projects").update(row).eq("id", id);
       if (error) return { error: error.message };
+      if (status === "Delivered") await stampDelivered(db, id);
     } else {
       const { data, error } = await db.from("projects").insert({ ...row, source: "manual" }).select("id").single();
       if (error) return { error: error.message };
+      if (status === "Delivered") await stampDelivered(db, data.id);
       revalidatePath("/", "layout");
       redirect(`/projects/${data.id}`);
     }
@@ -83,6 +134,7 @@ export async function setStatus(id: string, status: Status): Promise<ActionState
   if (status === "With client") patch.sent_on = istDate(Date.now());
   const { error } = await db.from("projects").update(patch).eq("id", id);
   if (error) return { error: error.message };
+  if (status === "Delivered") await stampDelivered(db, id);
   revalidatePath("/", "layout");
   return { ok: true };
 }

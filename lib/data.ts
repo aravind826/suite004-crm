@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "./supabase/server";
-import type { Brief, Client, Project, ProjectEvent, ReviewItem, SyncRun } from "./types";
+import type { ReplyDraft, Brief, Client, Editor, Project, ProjectEvent, ReviewItem, SyncRun } from "./types";
 
 /** Signed-in user + whether they're on the PM/founder allowlist. Redirects to /login if signed out. */
 export const getViewer = cache(async () => {
@@ -32,6 +32,18 @@ export const getClients = cache(async (): Promise<Client[]> => {
   const db = await supabaseServer();
   const { data } = await db.from("clients").select("id,name,aliases,active").order("name");
   return (data ?? []) as Client[];
+});
+
+/** Active editors for the dropdown: staff first, then freelancers, A–Z. */
+export const getEditors = cache(async (): Promise<Editor[]> => {
+  const db = await supabaseServer();
+  const { data } = await db
+    .from("editors")
+    .select("id,name,freelancer,active")
+    .eq("active", true)
+    .order("freelancer")
+    .order("name");
+  return (data ?? []) as Editor[];
 });
 
 export async function getBriefs(): Promise<(Brief & { project: Pick<Project, "id" | "title" | "client_name" | "client_id" | "due_at" | "status"> | null })[]> {
@@ -87,4 +99,24 @@ export async function countUnseenBriefs(): Promise<number> {
   const db = await supabaseServer();
   const { count } = await db.from("briefs").select("id", { count: "exact", head: true }).is("seen_at", null);
   return count ?? 0;
+}
+
+/** The signed-in PM's most recently opened projects (replaces saved views). */
+export async function getRecentVisits(limit = 8): Promise<Pick<Project, "id" | "title" | "client_name" | "status">[]> {
+  const db = await supabaseServer();
+  const { data } = await db
+    .from("project_visits")
+    .select("visited_at, project:projects(id,title,client_name,status)")
+    .order("visited_at", { ascending: false })
+    .limit(limit);
+  return ((data ?? []) as unknown as { project: Pick<Project, "id" | "title" | "client_name" | "status"> | null }[])
+    .map((r) => r.project)
+    .filter((p): p is Pick<Project, "id" | "title" | "client_name" | "status"> => !!p);
+}
+
+/** Clients waiting on us, longest wait first. */
+export async function getOpenReplies(): Promise<ReplyDraft[]> {
+  const db = await supabaseServer();
+  const { data } = await db.from("reply_drafts").select("*").eq("status", "open").order("since", { ascending: true, nullsFirst: false });
+  return (data ?? []) as ReplyDraft[];
 }

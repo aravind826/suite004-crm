@@ -133,8 +133,7 @@ export function handoverText(projects: Project[], mode: "email" | "wa", now: num
   const t = istDate(now);
   const [y, mo, d] = t.split("-");
   const items = projects.filter(
-    (p) =>
-      (isActive(p) && p.status !== "On hold") || (p.status === "Delivered" && istDate(p.updated_at) === t),
+    (p) => (isActive(p) && p.status !== "On hold") || (p.status === "Delivered" && deliveredDate(p) === t),
   );
   const clients = [...new Set(items.map((p) => p.client_name))];
   if (mode === "wa") {
@@ -174,4 +173,78 @@ export function handoverText(projects: Project[], mode: "email" | "wa", now: num
     "",
     "Thank you!",
   ].join("\n");
+}
+
+// ---------- Delivered work, editors and nudges ----------
+
+type DeliveredBits = Pick<Project, "status" | "delivered_on" | "delivered_month" | "source" | "updated_at">;
+
+/**
+ * IST date a project was delivered. Tracker imports only count when the sheet had a date:
+ * their updated_at is the import time, not the delivery.
+ */
+export function deliveredDate(p: DeliveredBits): string | null {
+  if (p.status !== "Delivered") return null;
+  if (p.delivered_on) return p.delivered_on;
+  if (p.delivered_month || p.source === "tracker") return null;
+  return istDate(p.updated_at);
+}
+
+/** YYYY-MM of delivery, or null when the date isn't recorded. */
+export function deliveredMonth(p: DeliveredBits): string | null {
+  return p.delivered_month ?? deliveredDate(p)?.slice(0, 7) ?? null;
+}
+
+export function fmtDay(ymd: string): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${ymd}T00:00:00Z`),
+  );
+}
+
+export function fmtMonth(ym: string | null): string {
+  if (!ym) return "Date not recorded";
+  return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${ym}-01T00:00:00Z`));
+}
+
+/** "26 Nov 2026", or "November 2026" when only the month is known. */
+export function deliveredLabel(p: DeliveredBits): string {
+  const d = deliveredDate(p);
+  if (d) return fmtDay(d);
+  return fmtMonth(deliveredMonth(p));
+}
+
+/** Delivered in the last `days` days (by delivery date). */
+export function recentlyDelivered(p: DeliveredBits, days = 14, now: number = Date.now()): boolean {
+  const d = deliveredDate(p);
+  const n = d ? daysSince(d, now) : null;
+  return n !== null && n <= days;
+}
+
+const EDITOR_ALIAS: Record<string, string> = { div: "Divyansh" };
+
+/** Editor names on a project: "Neel (base cut), Sagar (motion)" → ["Neel", "Sagar"]. */
+export function editorNames(editor: string | null): string[] {
+  return String(editor ?? "")
+    .replace(/\([^)]*\)/g, "")
+    .replace(/\[[^\]]*\]/g, "")
+    .split(/,|\+|\/|&|\band\b/i)
+    .map((s) => s.trim().split(/\s+/)[0])
+    .filter(Boolean)
+    .map((s) => EDITOR_ALIAS[s.toLowerCase()] ?? s);
+}
+
+export function hasEditor(p: Pick<Project, "editor">, name: string): boolean {
+  return editorNames(p.editor).some((n) => n.toLowerCase() === name.toLowerCase());
+}
+
+/**
+ * A drafted follow-up for work that's with the client. It never names editors.
+ * The PM copies it and sends it themselves; nothing is sent automatically.
+ */
+export function nudgeText(p: Pick<Project, "title" | "sent_on">, now: number = Date.now()): string {
+  const d = daysSince(p.sent_on, now);
+  const when = d === null ? "" : d === 0 ? " earlier today" : d === 1 ? " yesterday" : ` on ${fmtDay(p.sent_on as string)}`;
+  return d !== null && d >= 4
+    ? `Hi! Following up on ${p.title}, which we shared${when}. Would love to close this out. Any notes for us, or is it good to go?`
+    : `Hi! Just checking in on ${p.title}, shared${when}. Any notes, or are we good to go?`;
 }

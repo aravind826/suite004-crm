@@ -31,7 +31,17 @@ export interface Project {
   next_action: string | null;
   link: string | null;
   notes: string | null;
-  source: "board" | "tally" | "whatsapp" | "manual";
+  source: "board" | "tally" | "whatsapp" | "manual" | "tracker";
+  /** Set when delivered: exact date if known, else just the month (YYYY-MM). */
+  delivered_on: string | null;
+  delivered_month: string | null;
+  revision_rounds: number | null;
+  /** Further Frame.io links beyond `link`. */
+  extra_links: string[];
+  /** Row reference in the Premium clients tracker sheet, e.g. "Tiff#8". */
+  tracker_ref: string | null;
+  /** PM-written edit brief (see lib/brief-doc.ts). Null until someone writes one. */
+  brief_doc?: unknown;
   created_at: string;
   updated_at: string;
 }
@@ -59,6 +69,13 @@ export interface Client {
   id: string;
   name: string;
   aliases: string[];
+  active: boolean;
+}
+
+export interface Editor {
+  id: string;
+  name: string;
+  freelancer: boolean;
   active: boolean;
 }
 
@@ -92,4 +109,20 @@ export interface SyncRun {
   changes: number | null;
   note: string | null;
   error: string | null;
+}
+
+/** A drafted reply for a client who is waiting on us. Written by the hourly WhatsApp check; never sent automatically. */
+export interface ReplyDraft {
+  id: string;
+  client: string;
+  chat: string | null;
+  since: string | null;
+  asked: string | null;
+  draft: string;
+  owner: string | null;
+  project_id: string | null;
+  status: "open" | "done";
+  done_at: string | null;
+  done_by: string | null;
+  updated_at: string;
 }
