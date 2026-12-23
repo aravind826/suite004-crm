@@ -22,7 +22,7 @@ export function StatusButtons({ id, current }: { id: string; current: Status }) 
                 setError(r.error ?? null);
               })
             }
-            className="flex min-h-11 flex-none items-center border border-line px-3 text-sm font-bold aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper disabled:opacity-100"
+            className="flex min-h-11 flex-none items-center border border-line px-3 text-sm font-bold rounded-lg aria-pressed:border-purple aria-pressed:bg-purple aria-pressed:text-paper disabled:opacity-100"
           >
             {s}
           </button>

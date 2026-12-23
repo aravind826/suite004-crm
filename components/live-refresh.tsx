@@ -18,7 +18,7 @@ export function LiveRefresh() {
       timer.current = setTimeout(() => router.refresh(), 400);
     };
     const channel = db.channel("crm-live");
-    for (const table of ["projects", "briefs", "review_queue", "sync_runs"]) {
+    for (const table of ["projects", "briefs", "review_queue", "sync_runs", "reply_drafts"]) {
       channel.on("postgres_changes", { event: "*", schema: "public", table }, refresh);
     }
     channel.subscribe();

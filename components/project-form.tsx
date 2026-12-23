@@ -2,7 +2,7 @@
 import { useActionState, useState } from "react";
 import { saveProject, type ActionState } from "@/lib/actions";
 import { internalDue, isoToIstParts, istToIso, fmtDue } from "@/lib/rules";
-import { STATUSES, type Project } from "@/lib/types";
+import { STATUSES, type Editor, type Project } from "@/lib/types";
 
 export function ProjectForm({
   project,
@@ -12,9 +12,12 @@ export function ProjectForm({
 }: {
   project?: Project;
   clients: string[];
-  editors: string[];
+  editors: Editor[];
   pms: string[];
 }) {
+  // An older value that isn't on the roster (e.g. "Abhilash, Aryan") stays selectable, so saving never drops it.
+  const current = project?.editor ?? "";
+  const offRoster = current && !editors.some((e) => e.name === current) ? current : null;
   const [state, action, pending] = useActionState<ActionState, FormData>(saveProject, {});
   const due = isoToIstParts(project?.due_at ?? null);
   const [dueDate, setDueDate] = useState(due.date);
@@ -62,8 +65,31 @@ export function ProjectForm({
           </p>
         </fieldset>
         <label className="label">
-          Editor / owner
-          <input name="editor" list="dl-editors" defaultValue={project?.editor ?? ""} autoComplete="off" className="field mt-1" />
+          Editor
+          <select name="editor" defaultValue={current} className="field mt-1">
+            <option value="">Not assigned</option>
+            <optgroup label="Editors">
+              {editors.filter((e) => !e.freelancer).map((e) => (
+                <option key={e.id} value={e.name}>
+                  {e.name}
+                </option>
+              ))}
+            </optgroup>
+            {editors.some((e) => e.freelancer) && (
+              <optgroup label="Freelancers">
+                {editors.filter((e) => e.freelancer).map((e) => (
+                  <option key={e.id} value={e.name}>
+                    {e.name} (freelancer)
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {offRoster && (
+              <optgroup label="Current (not on the list)">
+                <option value={offRoster}>{offRoster}</option>
+              </optgroup>
+            )}
+          </select>
         </label>
         <label className="label">
           PM
@@ -97,9 +123,8 @@ export function ProjectForm({
         <input type="hidden" name="aspect_ratio" value={project?.aspect_ratio ?? ""} />
       </div>
       <datalist id="dl-clients">{clients.map((c) => <option key={c} value={c} />)}</datalist>
-      <datalist id="dl-editors">{editors.map((c) => <option key={c} value={c} />)}</datalist>
       <datalist id="dl-pms">{pms.map((c) => <option key={c} value={c} />)}</datalist>
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 flex items-center justify-end gap-3 border-t border-line bg-paper/95 px-4 py-3 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0">
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 flex items-center justify-end gap-3 border-t border-line bg-panel/95 px-4 py-3 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0">
         {state.error && <p className="mr-auto text-sm text-accent">{state.error}</p>}
         {state.ok && <p className="mr-auto text-sm text-green">Saved</p>}
         <button className="btn-pri" disabled={pending}>

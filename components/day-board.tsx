@@ -29,11 +29,11 @@ export function DayBoard({ buckets, now }: { buckets: DayBuckets<Project>; now: 
               aria-selected={on}
               onClick={() => setTab(t.key)}
               className={`flex min-h-11 flex-none items-center gap-2 border px-3 text-sm font-bold ${
-                on ? "border-ink bg-ink text-paper" : "border-line bg-paper"
+                on ? "border-purple bg-purple text-paper" : "border-line bg-soft"
               }`}
             >
               {t.label}
-              <span className={`rounded-full px-1.5 text-xs ${t.tone === "red" && n > 0 ? "bg-accent text-white" : on ? "bg-paper/20" : "bg-soft"}`}>
+              <span className={`rounded-full px-1.5 text-xs ${t.tone === "red" && n > 0 ? "bg-maroon text-ink" : on ? "bg-paper/30" : "bg-soft"}`}>
                 {n}
               </span>
             </button>

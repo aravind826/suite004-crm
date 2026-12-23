@@ -34,9 +34,9 @@ export function HandoverButton({ projects }: { projects: Project[] }) {
       <dialog
         ref={dlg}
         aria-labelledby="ho-title"
-        className="m-auto w-[min(640px,calc(100%-16px))] border-0 bg-paper p-0 text-ink shadow-2xl backdrop:bg-black/50"
+        className="m-auto w-[min(640px,calc(100%-16px))] rounded-2xl border border-line bg-panel p-0 text-ink shadow-2xl backdrop:bg-black/60"
       >
-        <div className="flex items-center justify-between border-t-8 border-accent px-5 pt-4">
+        <div className="flex items-center justify-between border-t-4 border-maroon px-5 pt-4">
           <h2 id="ho-title" className="text-2xl">
             Tonight's handover
           </h2>
@@ -53,7 +53,7 @@ export function HandoverButton({ projects }: { projects: Project[] }) {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => open(m)}
-                className={`min-h-9 border px-3 text-sm font-bold ${mode === m ? "border-ink bg-ink text-paper" : "border-line"}`}
+                className={`min-h-9 border px-3 text-sm font-bold ${mode === m ? "border-purple bg-purple text-paper" : "border-line"}`}
               >
                 {m === "email" ? "Email version" : "WhatsApp version"}
               </button>

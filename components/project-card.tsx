@@ -2,7 +2,7 @@ import Link from "next/link";
 import { daysSince, fmtDue, isOverdue, isWaiting, istDate } from "@/lib/rules";
 import type { Project } from "@/lib/types";
 
-const PRIO_DOT = { high: "bg-accent", med: "bg-amber", low: "bg-line" } as const;
+const PRIO_DOT = { high: "bg-accent", med: "bg-amber", low: "bg-mut/40" } as const;
 
 export function PrioDot({ prio }: { prio: Project["prio"] }) {
   return <span className={`mr-1.5 inline-block size-2.5 rounded-full align-[1px] ${PRIO_DOT[prio]}`} aria-label={`${prio} priority`} />;
@@ -37,14 +37,14 @@ export function ProjectCard({ p, now }: { p: Project; now: number }) {
   return (
     <Link
       href={`/projects/${p.id}`}
-      className="block border border-line bg-paper p-3 transition-colors hover:border-ink active:bg-soft"
+      className="card block p-3.5 transition-colors hover:border-lpurple/60 active:bg-soft"
     >
       <div className="text-[13px] font-bold text-mut">
         <PrioDot prio={p.prio} />
         {p.client_name}
         {!p.client_id && <span className="ml-1 text-accent">· needs client</span>}
       </div>
-      <h3 className="mt-0.5 mb-1.5 text-[17px] leading-snug font-bold [font-stretch:100%]">{p.title}</h3>
+      <h3 className="mt-0.5 mb-1.5 text-[19px] leading-snug">{p.title}</h3>
       {p.next_action && <p className="mb-2 line-clamp-3 text-sm">→ {p.next_action}</p>}
       <ProjectTags p={p} now={now} />
     </Link>
@@ -64,10 +64,10 @@ export function Column({
   tone?: "red" | "amber";
   empty: string;
 }) {
-  const border = tone === "red" ? "border-accent text-accent" : tone === "amber" ? "border-amber" : "border-ink";
+  const color = tone === "red" ? "text-accent" : tone === "amber" ? "text-amber" : "text-ink";
   return (
     <section aria-label={title}>
-      <h2 className={`flex items-baseline justify-between border-t-4 py-2.5 text-xl ${border}`}>
+      <h2 className={`flex items-baseline justify-between py-2.5 text-xl ${color}`}>
         {title}
         <small className="text-base font-semibold text-mut">{items.length}</small>
       </h2>
