@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Column } from "@/components/project-card";
 import { getProjects } from "@/lib/data";
-import { byDue } from "@/lib/rules";
+import { byDue, recentlyDelivered } from "@/lib/rules";
 import { OUR_MOVE, STATUSES } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Status board" };
@@ -25,12 +25,21 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
         {statuses.map((s) => (
           <div key={s} className="snap-start">
             <Column
-              title={s}
-              items={projects.filter((p) => p.status === s).sort(byDue)}
+              title={s === "Delivered" ? "Delivered (14 days)" : s}
+              items={
+                s === "Delivered"
+                  ? projects.filter((p) => recentlyDelivered(p, 14, now)).sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+                  : projects.filter((p) => p.status === s).sort(byDue)
+              }
               now={now}
               tone={OUR_MOVE.has(s) ? undefined : s === "With client" || s === "On hold" ? "amber" : undefined}
               empty="Nothing here"
             />
+            {s === "Delivered" && (
+              <a href="/work" className="mt-1 inline-block text-sm font-bold">
+                All delivered work →
+              </a>
+            )}
           </div>
         ))}
       </div>
