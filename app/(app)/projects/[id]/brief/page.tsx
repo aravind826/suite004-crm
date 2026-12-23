@@ -21,7 +21,7 @@ export default async function EditBrief({ params }: { params: Promise<{ id: stri
         <h1 className="mt-1 text-[32px] md:text-[44px]">Edit brief</h1>
         <p className="mt-1 text-sm text-mut">
           This is what the Brief PDF shows.{" "}
-          <a href={`/projects/${id}/brief.pdf`} className="font-bold underline">
+          <a href={`/projects/${id}/pdf`} className="font-bold underline">
             Download the current PDF
           </a>
         </p>
