@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading">
       <div className="h-10 w-48 bg-soft" />
-      <div className="grid grid-cols-2 gap-px border-t-2 border-ink bg-line sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px border-t border-line bg-line sm:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="h-20 bg-paper" />
         ))}
