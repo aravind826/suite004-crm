@@ -74,7 +74,7 @@ export default async function Projects({
             key={k}
             href={qs({ view: k })}
             aria-current={k === view ? "page" : undefined}
-            className="flex min-h-9 flex-none items-center border border-line px-3 text-sm font-semibold aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-paper"
+            className="flex min-h-9 flex-none items-center border border-line px-3 text-sm font-semibold rounded-lg aria-[current=page]:border-purple aria-[current=page]:bg-purple aria-[current=page]:text-paper"
           >
             {VIEWS[k].label} · {filtered.filter((p) => VIEWS[k].test(p, now)).length}
           </Link>
@@ -105,7 +105,7 @@ export default async function Projects({
           <div className="hidden md:block">
             <table className="w-full border-collapse text-[15px]">
               <thead>
-                <tr className="border-b-2 border-ink text-left text-[13px] text-mut">
+                <tr className="border-b border-line text-left text-[13px] text-mut">
                   {["Client", "Project", "Status", "Deadline", "Editor", "PM", "Next action"].map((h) => (
                     <th key={h} className="py-2 pr-3 font-bold">
                       {h}
