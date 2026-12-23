@@ -137,3 +137,10 @@ supabase functions deploy tally-intake   # reads config.toml, so verify_jwt stay
 - A cloud scheduled task, "Suite004 sheets sync" (9:20, 11:20, 13:20, 15:20, 17:20 IST, Mon–Sat), brings in new or changed tracker rows and sets editors from the Task Assignment Sheet, in both Supabase and the old board. The WhatsApp board task, ten minutes later, sets editors from the editor groups (old board only).
 - `supabase/pending/delivered_on_auto.sql` is an optional trigger that stamps `delivered_on` whenever any project becomes Delivered. It is not applied yet; the app already stamps it for its own changes.
 - **Clients waiting on us** (top of My day): reply drafts from the hourly WhatsApp check, longest wait first, each editable with Copy reply / Mark replied. Table `reply_drafts`. The check writes them to the old board; the cloud task "Suite004 reply drafts to the new app" (hourly at :14, 10:14–20:14 IST) copies them here and keeps "replied" in step both ways. Nothing is ever sent from the app.
+
+## Edit brief PDF (23 Dec 2026)
+- Every project page has **⤓ Brief PDF** (downloads `Suite004 - <project> Edit Brief.pdf`) and **Write brief / Edit brief**.
+- The PDF follows the Suite004 edit-brief format (maroon masthead with the wordmark, three-colour stripe, Overview · Footage & Assets · Structure & Script · Style, Music & References · Deliverables & Timeline, page footer). Empty sections are left out.
+- Until a PM writes the brief, the PDF is built from the client's Tally answers (raw files, brand guidelines, references, notes, target date) and the project (deadline, latest Frame.io link, next step).
+- The brief is stored in `projects.brief_doc` (jsonb). Text fields take `**bold**` and `[text](https://link)`.
+- Rendered on the server with `@react-pdf/renderer` (fonts in `assets/fonts`: Inter and Oswald, both SIL OFL); page numbers are stamped with `pdf-lib`.
