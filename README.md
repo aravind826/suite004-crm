@@ -151,3 +151,21 @@ supabase functions deploy tally-intake   # reads config.toml, so verify_jwt stay
 - Header has the Suite004 arch mark (`components/logo-mark.tsx`) and pill-style navigation.
 - My day: greeting with today's counts, KPI cards, "Clients waiting on us" reply drafts, then **Up next**, a numbered queue (overdue, due today, with client, next) with the selected project in a panel on the right (Frame.io, ⤓ Brief PDF, Edit, drafted nudge). On phones each queue card opens the project page.
 - The Brief PDF button is in that panel and at the top of every project page.
+
+## Sign-in: Google + email link (23 Dec 2026)
+
+- **Continue with Google** is the main way in. Anyone can pick a Google account, but `/auth/callback` checks `team_allowlist` (via `is_team()`): accounts not on it are signed out, removed from Supabase Auth, and shown a plain "isn't on the access list" message. If the check itself fails, nothing is removed.
+- The **email link** stays as a backup, with the last email remembered on the device, a countdown before another can be sent (Supabase allows one per address per 60s), and plain messages for an address not on the list or a link that failed.
+- The app trims any trailing `/` from `NEXT_PUBLIC_SITE_URL`.
+
+### Switch on Google (one time, ~10 minutes)
+1. Google Cloud Console → create a project (or reuse one) → **APIs & Services → OAuth consent screen**: user type **Internal** if suite004.com and editlobby.team are in one Google Workspace, otherwise **External**; app name "Suite004 Projects".
+2. **Credentials → Create credentials → OAuth client ID → Web application.** Authorised redirect URI: `https://kkknczklgkddljbolqcr.supabase.co/auth/v1/callback`.
+3. Copy the client ID and secret into Supabase → **Authentication → Sign In / Providers → Google**, and turn it on.
+4. Supabase → **Authentication → URL Configuration**: Site URL `https://suite004-crm.vercel.app`, and `https://suite004-crm.vercel.app/auth/callback` under Redirect URLs (already set if email links work).
+
+Until step 3 is done the Google button shows "Google sign-in isn't available right now"; the email link keeps working.
+
+### Branded sign-in email (optional)
+- Supabase → Authentication → Emails → Templates: paste `supabase/email-templates/magic-link.html` into **Magic link** and `confirm-signup.html` into **Confirm sign up**, with the subject at the top of each file.
+- To send from a Suite004 address (Authentication → Emails → SMTP settings), e.g. with Resend: verify suite004.com there (it gives DNS records to add), create an API key, then set host `smtp.resend.com`, port `465`, username `resend`, password = the API key, sender `signin@suite004.com`, name `Suite004`. Then raise the email limit under Authentication → Rate limits.
