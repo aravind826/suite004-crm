@@ -73,7 +73,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </p>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
-          <a href={`/projects/${project.id}/brief.pdf`} className="btn-sm" download>
+          <a href={`/projects/${project.id}/pdf`} className="btn-sm" download>
             ⤓ Brief PDF
           </a>
           <Link href={`/projects/${project.id}/brief`} className="btn-sm">
