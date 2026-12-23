@@ -1,0 +1,26 @@
+<!-- Supabase → Authentication → Emails → Templates → "Magic link".
+     Subject: Your Suite004 sign-in link -->
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f3ead0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3ead0;padding:32px 12px;">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fff5d6;border-radius:14px;overflow:hidden;border:1px solid #e4d6ad;">
+      <tr><td style="background:#86193d;padding:22px 28px;">
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:4px;color:#fff5d6;font-weight:bold;">SUITE 004</div>
+        <div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:3px;color:#c9b7d9;margin-top:4px;">THE FINER EDITS CONCIERGE</div>
+      </td></tr>
+      <tr><td style="height:5px;line-height:5px;font-size:0;background:linear-gradient(90deg,#b5b35c 0 33%,#a092c5 33% 66%,#e9e8ad 66%);background-color:#a092c5;">&nbsp;</td></tr>
+      <tr><td style="padding:28px 28px 8px;font-family:Arial,Helvetica,sans-serif;color:#3d121e;">
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:bold;">Sign in to Suite004 · Projects</div>
+        <p style="font-size:15px;line-height:1.5;margin:12px 0 20px;color:#5a2a36;">Tap the button below on the same device and in the same browser where you asked for it. The link works once and expires in an hour.</p>
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#a092c5;color:#2a0d16;font-weight:bold;font-size:15px;text-decoration:none;padding:12px 22px;border-radius:10px;">Sign in</a>
+      </td></tr>
+      <tr><td style="padding:22px 28px 26px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#8a7a68;">
+        Didn't ask for this? You can ignore it; nobody can sign in without this email.<br>Suite004 · for Suite004 PMs and founders
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>
