@@ -1,48 +1,55 @@
 @import "tailwindcss";
 
-/* Swiss-timetable look carried over from the original board: white, black, signal red. */
+/* Suite004 brand (from the logo files): oxblood and maroon, purple, cream, olive, khaki. Dark only. */
 :root {
-  --paper: #ffffff;
-  --ink: #111111;
-  --mut: #6b6b6b;
-  --line: #e3e3e3;
-  --soft: #f4f4f4;
-  --accent: #e4002b;
-  --amber: #b07200;
-  --green: #127a3e;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0e0e0e;
-    --ink: #f2f2f2;
-    --mut: #9a9a9a;
-    --line: #2a2a2a;
-    --soft: #181818;
-    --amber: #f0b429;
-    --green: #3ccf7a;
-    color-scheme: dark;
-  }
+  --paper: #2a0d16; /* page base */
+  --panel: #33121d; /* raised surfaces (cards, panels, menus) */
+  --ink: #fff5d6; /* cream text */
+  --mut: #bfb7a3; /* khaki secondary text */
+  --line: rgb(255 245 214 / 0.13);
+  --soft: rgb(255 245 214 / 0.06);
+  --accent: #f0b9c9; /* urgent text on dark (overdue, errors) */
+  --maroon: #86193d; /* urgent fills */
+  --purple: #a092c5; /* primary actions, active tabs */
+  --lpurple: #c9b7d9;
+  --olive: #b5b35c;
+  --lgreen: #e9e8ad;
+  --amber: #e2cf8a; /* waiting / due today */
+  --green: #cfcd7a; /* on track, free, delivered */
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-paper: var(--paper);
+  --color-panel: var(--panel);
   --color-ink: var(--ink);
   --color-mut: var(--mut);
   --color-line: var(--line);
   --color-soft: var(--soft);
   --color-accent: var(--accent);
+  --color-maroon: var(--maroon);
+  --color-purple: var(--purple);
+  --color-lpurple: var(--lpurple);
+  --color-olive: var(--olive);
+  --color-lgreen: var(--lgreen);
   --color-amber: var(--amber);
   --color-green: var(--green);
-  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    background: #2a0d16;
   }
   body {
-    background: var(--paper);
+    background:
+      radial-gradient(1200px 700px at 85% -10%, rgb(160 146 197 / 0.28), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgb(134 25 61 / 0.4), transparent 60%),
+      linear-gradient(160deg, #3d121e 0%, #2a0d16 55%, #241024 100%);
+    background-color: #2a0d16;
+    background-repeat: no-repeat;
     color: var(--ink);
     font-family: var(--font-sans);
     overflow-x: clip;
@@ -53,12 +60,21 @@
   h1,
   h2,
   h3 {
-    font-stretch: 112%;
-    font-weight: 800;
-    line-height: 1.05;
+    font-family: var(--font-display);
+    font-weight: 650;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--purple);
+    color: var(--paper);
+  }
+  select option {
+    background: var(--panel);
+    color: var(--ink);
   }
   :focus-visible {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--lpurple);
     outline-offset: 2px;
   }
   input,
@@ -70,31 +86,40 @@
 
 /* Reusable pieces (Tailwind 4 @utility, so they can be combined with other classes). */
 @utility btn {
-  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 border-2 border-ink bg-paper px-4 font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-60;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-line bg-soft px-4 font-semibold whitespace-nowrap text-ink hover:border-ink/40 disabled:cursor-default disabled:opacity-60;
 }
 @utility btn-pri {
-  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 border-2 border-accent bg-accent px-4 font-bold whitespace-nowrap text-white disabled:cursor-default disabled:opacity-60;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-purple bg-purple px-4 font-bold whitespace-nowrap text-paper hover:bg-lpurple disabled:cursor-default disabled:opacity-60;
+}
+@utility btn-cream {
+  @apply inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-lg bg-ink px-3 text-sm font-bold whitespace-nowrap text-paper hover:bg-lgreen disabled:cursor-default disabled:opacity-60;
 }
 @utility btn-sm {
-  @apply inline-flex min-h-9 cursor-pointer items-center border border-line bg-paper px-3 text-sm font-semibold;
+  @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-soft px-3 text-sm font-semibold text-ink hover:border-ink/40 disabled:cursor-default disabled:opacity-60;
 }
 @utility field {
-  @apply block min-h-11 w-full border border-line bg-soft px-3 py-2 font-normal text-ink;
+  @apply block min-h-11 w-full rounded-[10px] border border-line bg-paper/60 px-3 py-2 font-normal text-ink placeholder:text-mut/70;
 }
 @utility label {
-  @apply block text-[13px] font-bold text-mut;
+  @apply block text-[13px] font-semibold text-mut;
+}
+@utility card {
+  @apply rounded-[14px] border border-line bg-soft;
 }
 @utility tag {
-  @apply inline-block rounded-[2px] bg-soft px-2 py-0.5 text-[13px];
+  @apply inline-flex items-center rounded-md border border-line px-2 py-0.5 text-[12px] font-semibold text-mut;
 }
 @utility tag-red {
-  @apply inline-block rounded-[2px] bg-accent px-2 py-0.5 text-[13px] text-white;
+  @apply inline-flex items-center rounded-md border border-ink/30 bg-maroon px-2 py-0.5 text-[12px] font-bold text-ink;
 }
 @utility tag-amber {
-  @apply inline-block rounded-[2px] bg-amber/20 px-2 py-0.5 text-[13px];
+  @apply inline-flex items-center rounded-md border border-lpurple/50 px-2 py-0.5 text-[12px] font-bold text-lpurple;
 }
 @utility tag-green {
-  @apply inline-block rounded-[2px] bg-green/20 px-2 py-0.5 text-[13px];
+  @apply inline-flex items-center rounded-md bg-lgreen px-2 py-0.5 text-[12px] font-bold text-paper;
+}
+@utility tag-olive {
+  @apply inline-flex items-center rounded-md bg-olive px-2 py-0.5 text-[12px] font-bold text-paper;
 }
 @utility scroll-x {
   overflow-x: auto;
