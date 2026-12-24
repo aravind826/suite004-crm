@@ -7,7 +7,7 @@ import { StatusButtons } from "@/components/status-buttons";
 import { NudgeBox } from "@/components/nudge-box";
 import { RecordVisit } from "@/components/record-visit";
 import { getBriefForProject, getClients, getEditors, getEvents, getProject, getProjects } from "@/lib/data";
-import { deliveredLabel, fmtDateTime, fmtDue, nudgeText } from "@/lib/rules";
+import { deliveredLabel, fmtDateTime, fmtDue, nudgeText, pmOptions } from "@/lib/rules";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const p = await getProject((await params).id);
@@ -45,7 +45,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   ]);
   if (!project) notFound();
   const now = Date.now();
-  const uniq = (k: "pm") => [...new Set(all.map((p) => p[k]).filter(Boolean) as string[])].sort();
   const link = safeHref(project.link);
 
   return (
@@ -129,7 +128,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <h2 id="edit" className="mb-3 border-t border-line pt-2.5 text-xl">
             Details
           </h2>
-          <ProjectForm project={project} clients={clients.map((c) => c.name)} editors={editors} pms={uniq("pm")} />
+          <ProjectForm project={project} clients={clients.map((c) => c.name)} editors={editors} pms={pmOptions(all.map((p) => p.pm))} />
         </section>
 
         <div className="space-y-8">
