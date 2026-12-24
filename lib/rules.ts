@@ -248,3 +248,12 @@ export function nudgeText(p: Pick<Project, "title" | "sent_on">, now: number = D
     ? `Hi! Following up on ${p.title}, which we shared${when}. Would love to close this out. Any notes for us, or is it good to go?`
     : `Hi! Just checking in on ${p.title}, shared${when}. Any notes, or are we good to go?`;
 }
+
+/** PMs always offered in the PM dropdown, even before they have a project. */
+export const STANDING_PMS = ["Aravind", "Manvesh"];
+
+/** The PM dropdown: standing PMs first, then anyone else already set as PM on a project. */
+export function pmOptions(projectPms: (string | null | undefined)[]): string[] {
+  const others = [...new Set(projectPms.filter(Boolean) as string[])].filter((n) => !STANDING_PMS.includes(n)).sort();
+  return [...STANDING_PMS, ...others];
+}
