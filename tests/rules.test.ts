@@ -163,3 +163,10 @@ describe("nudges", () => {
     expect(late).toContain("10 Dec 2026");
   });
 });
+
+import { pmOptions } from "../lib/rules";
+describe("pmOptions", () => {
+  it("always offers Aravind and Manvesh first, then other PMs once each", () => {
+    expect(pmOptions(["Pratham", null, "Aravind", "Pratham", "Ankita"])).toEqual(["Aravind", "Manvesh", "Ankita", "Pratham"]);
+  });
+});
